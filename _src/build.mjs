@@ -91,7 +91,7 @@ const crumbs = (items) => `<nav class="crumbs" aria-label="현재 위치">${item
 
 function layout({ title, description, path, body, jsonld = [], type = "website", noindex = false }) {
   const canonical = SITE.url + (path === "/" ? "/" : path);
-  const fullTitle = path === "/" ? `${SITE.name} | 경제 뉴스 용어 해설` : `${title} | ${SITE.name}`;
+  const fullTitle = path === "/" ? `${SITE.name} | 경제 용어 해설과 CPI·DSR 계산 예시` : `${title} | ${SITE.name}`;
   const nav = CAT_ORDER.map((k) => `<a href="/category/${k}"${path === `/category/${k}` ? ' aria-current="page"' : ""}>${CATEGORIES[k].name}</a>`).join("") + `<a href="/glossary"${path === "/glossary" ? ' aria-current="page"' : ""}>용어 찾기</a>`;
   return `<!doctype html>
 <html lang="ko">
@@ -121,9 +121,11 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/assets/site.css?v=20261119">
-${path === "/article/cpi" ? `<link rel="stylesheet" href="/assets/cpi.css?v=20261224">
+${path === "/" || path === "/glossary" ? '<link rel="stylesheet" href="/assets/explore.css?v=20261224">\n' : ""}${path === "/glossary" ? '<script defer src="/assets/glossary.js?v=20261224"></script>\n' : ""}${path === "/article/dsr" || path === "/article/stress-dsr" ? `<link rel="stylesheet" href="/assets/dsr.css?v=20261224">
+<script defer src="/assets/dsr.js?v=20261224"></script>
+` : ""}${path === "/article/cpi" ? `<link rel="stylesheet" href="/assets/cpi.css?v=20261224">
 <script defer src="/assets/cpi.js?v=20261224"></script>
-` : ""}${path === "/404" ? "" : `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adClient}" crossorigin="anonymous"></script>`}
+` : ""}${noindex || ["/privacy", "/terms", "/contact"].includes(path) ? "" : `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adClient}" crossorigin="anonymous"></script>`}
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body>
@@ -222,11 +224,16 @@ ${crumbs(items)}
 function glossaryPage(posts) {
   const items = [["/", "홈"], ["/glossary", "용어 찾기"]];
   const sorted = [...posts].sort((a, b) => (a.keyword || a.title).localeCompare(b.keyword || b.title, "ko"));
-  const rows = sorted.map((p) => `<li><a href="${p.url}"><strong>${esc((p.keyword || p.title).replace(/ 뜻$/, ""))}</strong><span>${esc(p.summary || p.description)}</span></a></li>`).join("");
+  const rows = sorted.map((p) => `<li data-terms="${esc([p.title, ...(p.keywords || [])].join(" "))}"><a href="${p.url}"><strong>${esc((p.keyword || p.title).replace(/ 뜻$/, ""))}</strong><span>${esc(p.summary || p.description)}</span></a></li>`).join("");
   const body = `<div class="wrap">
 ${crumbs(items)}
 <section class="sec-head-big"><h1>용어 찾기</h1><p>데일리인사이트가 풀어 쓴 경제 용어 ${posts.length}개를 가나다순으로 모았습니다. 용어를 누르면 계산 예시와 뉴스 문장 해석이 담긴 해설로 이동합니다.</p></section>
-<ul class="gloss">${rows}</ul>
+<div id="term-finder" role="search" hidden>
+  <label for="term-query">용어와 약어 검색</label>
+  <div class="lookup"><input type="search" id="term-query" placeholder="예) 물가, DSR, 환율" aria-controls="terms" autocomplete="off"><button class="btn" type="button" id="clear-query">전체 보기</button></div>
+  <p role="status" id="term-count"></p>
+</div>
+<ul class="gloss" id="terms">${rows}</ul>
 </div>`;
   const ld = [crumbLd(items), { "@context": "https://schema.org", "@type": "DefinedTermSet", name: "데일리인사이트 경제 용어", url: SITE.url + "/glossary", hasDefinedTerm: sorted.map((p) => ({ "@type": "DefinedTerm", name: (p.keyword || p.title).replace(/ 뜻$/, ""), url: SITE.url + p.url })) }];
   return layout({ title: "경제 용어 찾기", description: `기준금리부터 ETF까지 데일리인사이트가 해설한 경제 용어 ${posts.length}개를 가나다순으로 정리했습니다.`, path: "/glossary", body, jsonld: ld });
@@ -244,14 +251,22 @@ function homePage(posts) {
 </section>`;
   }).join("\n");
   const body = `<div class="wrap">
+<section class="compare" aria-labelledby="compare-title">
+  <h1 id="compare-title">경제 뉴스 속 숫자, 직접 계산해 보기</h1>
+  <div class="compare-links">
+    <a href="/article/cpi#s1"><strong>물가 상승률 계산기</strong><span>두 시점의 소비자물가지수(CPI) 입력</span></a>
+    <a href="/article/dsr#s2"><strong>연봉별 DSR 비교</strong><span>3억 원을 빌릴 때 기존 대출의 영향</span></a>
+    <a href="/article/stress-dsr#s1"><strong>스트레스 DSR 비교</strong><span>지역과 금리 유형별 심사 금리 차이</span></a>
+  </div>
+</section>
 <section class="front">
   ${lead ? card(lead, true) : ""}
   <div class="front-side">${second.map((p) => card(p)).join("")}</div>
 </section>
 <section class="intro-band">
-  <h1>경제 뉴스에 나온 용어, 숫자 예시로 풀어 드립니다</h1>
+  <h2>경제 용어를 분야별로 찾아보세요</h2>
   <p>금리, 물가, 환율, 주식, 대출 기사에 반복해서 나오는 용어 ${posts.length}개를 해설했습니다. 글마다 뜻과 계산 방식, 실제 뉴스 문장을 읽는 법, 가계에 닿는 영향을 차례로 설명하고 한국은행, 통계청, 금융위원회 같은 발표 기관의 자료를 출처로 붙였습니다.</p>
-  <a class="btn" href="/glossary">용어 전체 보기</a>
+  <a class="btn" href="/glossary">용어와 약어 검색</a>
 </section>
 ${sections}
 </div>`;
@@ -259,7 +274,7 @@ ${sections}
     { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, alternateName: SITE.en, url: SITE.url + "/", inLanguage: "ko-KR", description: SITE.description },
     { "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url + "/", logo: SITE.url + "/icon-512.png", email: SITE.email },
   ];
-  return layout({ title: SITE.name, description: SITE.description, path: "/", body, jsonld: ld });
+  return layout({ title: SITE.name, description: "소비자물가지수로 물가 상승률을 계산하고 연소득과 금리 유형에 따른 DSR 차이를 비교해 보세요. 기준금리, 환율, GDP 등 경제 용어를 공식 통계와 예시로 풀어드립니다.", path: "/", body, jsonld: ld });
 }
 
 async function staticPages() {
@@ -299,17 +314,17 @@ async function main() {
   for (const pg of pages) await write(`${pg.slug}.html`, pg.html);
   await write("404.html", layout({ title: "페이지를 찾을 수 없습니다", description: "요청한 페이지가 없습니다.", path: "/404", noindex: true, body: `<div class="wrap"><section class="sec-head-big"><h1>페이지를 찾을 수 없습니다</h1><p>예전 뉴스 요약 글은 2026년 11월 사이트 개편 때 모두 내렸습니다. 아래 분야에서 경제 용어 해설을 찾아보세요.</p></section><div class="story-grid">${CAT_ORDER.map((k) => `<a class="story" href="/category/${k}"><span class="kicker">분야</span><strong>${CATEGORIES[k].name}</strong><span class="dek">${esc(CATEGORIES[k].intro)}</span></a>`).join("")}</div></div>` }));
 
-  const today = "2026-11-19";
+  const latest = group => group.map(p => p.updated).sort().at(-1) || "2026-11-19";
   const urls = [
-    { loc: "/", lastmod: today },
-    { loc: "/glossary", lastmod: today },
-    ...CAT_ORDER.map((k) => ({ loc: `/category/${k}`, lastmod: today })),
+    { loc: "/", lastmod: latest(posts) },
+    { loc: "/glossary", lastmod: latest(posts) },
+    ...CAT_ORDER.map((k) => ({ loc: `/category/${k}`, lastmod: latest(posts.filter(p => p.category === k)) })),
     ...posts.map((p) => ({ loc: p.url, lastmod: p.updated })),
     ...pages.map((p) => ({ loc: p.path, lastmod: p.updated })),
   ];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE.url}${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /_src/\nDisallow: /content/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-  await write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><description>${esc(SITE.description)}</description><language>ko</language>\n${posts.slice(0, 40).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE.url}${p.url}</link><guid>${SITE.url}${p.url}</guid><description>${esc(p.description)}</description><pubDate>${new Date((p.published || p.updated) + "T09:00:00+09:00").toUTCString()}</pubDate></item>`).join("\n")}\n</channel></rss>\n`);
+  await write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><description>${esc(SITE.description)}</description><language>ko</language>\n${[...posts].sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, 40).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE.url}${p.url}</link><guid>${SITE.url}${p.url}</guid><description>${esc(p.description)}</description><pubDate>${new Date((p.published || p.updated) + "T09:00:00+09:00").toUTCString()}</pubDate></item>`).join("\n")}\n</channel></rss>\n`);
   const short = posts.filter((p) => p.chars < 2200);
   console.log(`[build] 해설 ${posts.length}편, 고정 페이지 ${pages.length}, sitemap ${urls.length}개`);
   if (short.length) console.log(`[build] 분량 부족 의심: ${short.map((p) => `${p.slug}(${p.chars})`).join(", ")}`);

@@ -1,0 +1,19 @@
+.compare { padding-top: 24px; }
+.compare h1, .intro-band h2 { margin: 0 0 12px; color: var(--ink); font: 700 clamp(20px, 2.5vw, 26px)/1.45 var(--serif); letter-spacing: -.6px; word-break: keep-all; }
+.compare-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 2px solid var(--ink); }
+.compare-links a { padding: 16px; text-decoration: none; color: var(--ink); }
+.compare-links a + a { border-left: 1px solid var(--line); }
+.compare-links a:is(:hover,:focus-visible) { background: var(--teal-50); }
+.compare-links strong { display: block; color: var(--teal-d); font-size: 18px; }
+.compare-links strong::after { content: ' ↗'; font-size: 14px; }
+.compare-links span, #term-count { font-size: 14px; color: var(--sub); }
+#term-finder label { display: block; font-weight: 700; margin-bottom: 8px; }
+.lookup { display: flex; gap: 8px; max-width: 660px; }
+.lookup input { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid var(--mute); font: inherit; font-size: 16px; border-radius: 6px; }
+.lookup button { font: inherit; border: none; white-space: nowrap; cursor: pointer; }
+@media (max-width: 760px) {
+  .compare-links { grid-template-columns: 1fr; }
+  .compare-links a { padding: 10px 4px; }
+  .compare-links a + a { border-left: 0; border-top: 1px solid var(--line); }
+  .compare-links strong { font-size: 16px; }
+}
