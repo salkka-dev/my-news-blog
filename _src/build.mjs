@@ -121,7 +121,9 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="/assets/site.css?v=20261119">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adClient}" crossorigin="anonymous"></script>
+${path === "/article/cpi" ? `<link rel="stylesheet" href="/assets/cpi.css?v=20261224">
+<script defer src="/assets/cpi.js?v=20261224"></script>
+` : ""}${path === "/404" ? "" : `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adClient}" crossorigin="anonymous"></script>`}
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body>
@@ -307,7 +309,7 @@ async function main() {
   ];
   await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${SITE.url}${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /_src/\nDisallow: /content/\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
-  await write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><description>${esc(SITE.description)}</description><language>ko</language>\n${posts.slice(0, 40).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE.url}${p.url}</link><guid>${SITE.url}${p.url}</guid><description>${esc(p.description)}</description><pubDate>${new Date(p.updated + "T09:00:00+09:00").toUTCString()}</pubDate></item>`).join("\n")}\n</channel></rss>\n`);
+  await write("feed.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${SITE.name}</title><link>${SITE.url}/</link><description>${esc(SITE.description)}</description><language>ko</language>\n${posts.slice(0, 40).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE.url}${p.url}</link><guid>${SITE.url}${p.url}</guid><description>${esc(p.description)}</description><pubDate>${new Date((p.published || p.updated) + "T09:00:00+09:00").toUTCString()}</pubDate></item>`).join("\n")}\n</channel></rss>\n`);
   const short = posts.filter((p) => p.chars < 2200);
   console.log(`[build] 해설 ${posts.length}편, 고정 페이지 ${pages.length}, sitemap ${urls.length}개`);
   if (short.length) console.log(`[build] 분량 부족 의심: ${short.map((p) => `${p.slug}(${p.chars})`).join(", ")}`);

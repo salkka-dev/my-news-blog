@@ -1,0 +1,10 @@
+#cpi-tool:not([hidden]) { display: grid; gap: 14px; margin: 0 0 22px; padding: 20px; background: var(--paper); border-radius: 12px; }
+.cpi-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.cpi-fields label { font-weight: 700; font-size: 15px; }
+.cpi-fields input { display: block; width: 100%; margin-top: 4px; padding: 8px 12px; border: 1px solid var(--mute); border-radius: 6px; color: var(--ink); font: inherit; font-size: 18px; }
+#cpi-help { color: var(--sub); font-size: 14px; line-height: 1.55; }
+#cpi-tool output { color: var(--teal-d); font-size: clamp(17px, 3vw, 22px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cpi-examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.cpi-examples button { cursor: pointer; background: var(--ink); color: white; padding: 8px 14px; min-height: 44px; border: none; border-radius: 8px; font: inherit; font-size: 15px; }
+.cpi-examples button:hover { background: var(--teal-d); }
+#cpi-tool :focus-visible { outline: 3px solid var(--teal-d); outline-offset: 3px; }
